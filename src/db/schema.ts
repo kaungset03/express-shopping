@@ -1,0 +1,102 @@
+import {
+  integer,
+  pgEnum,
+  pgTable,
+  timestamp,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+export const timestamps = {
+  created_at: timestamp().defaultNow().notNull(),
+  updated_at: timestamp(),
+};
+
+export const rolesEnum = pgEnum("roles", ["customer", "admin", "editor"]);
+export const usersTable = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
+  role: rolesEnum("role").default("customer").notNull(),
+  ...timestamps,
+});
+
+export const providersEnum = pgEnum("providers", [
+  "google",
+  "facebook",
+  "email",
+]);
+export const authAccountsTable = pgTable("auth_accounts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .references(() => usersTable.id)
+    .notNull(),
+  password: varchar("password", { length: 255 }),
+  provider: providersEnum("provider").notNull(),
+  providerAccountId: varchar("provider_account_id", {
+    length: 255,
+  }).notNull(),
+  ...timestamps,
+});
+
+export const categoriesTable = pgTable("categories", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 255 }).notNull(),
+  ...timestamps,
+});
+
+export const tagsTable = pgTable("tags", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 255 }).notNull(),
+  ...timestamps,
+});
+
+export const productsTable = pgTable("products", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: varchar("description", { length: 255 }),
+  price: integer("price").notNull(),
+  inStock: integer("in_stock").notNull(),
+  categoryId: uuid("category_id")
+    .references(() => categoriesTable.id)
+    .notNull(),
+  ...timestamps,
+});
+
+export const productTagsTable = pgTable("product_tags", {
+  productId: uuid("product_id")
+    .references(() => productsTable.id)
+    .notNull(),
+  tagId: uuid("tag_id")
+    .references(() => tagsTable.id)
+    .notNull(),
+  ...timestamps,
+});
+
+export const orderStatusesEnum = pgEnum("order_statuses", [
+  "pending",
+  "processing",
+  "delivered",
+]);
+export const ordersTable = pgTable("orders", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .references(() => usersTable.id)
+    .notNull(),
+  totalAmount: integer("total_amount").notNull(),
+  status: orderStatusesEnum("status").notNull(),
+  ...timestamps,
+});
+
+export const orderItemsTable = pgTable("order_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orderId: uuid("order_id")
+    .references(() => ordersTable.id)
+    .notNull(),
+  productId: uuid("product_id")
+    .references(() => productsTable.id)
+    .notNull(),
+  quantity: integer("quantity").notNull(),
+  price: integer("price").notNull(),
+  ...timestamps,
+});

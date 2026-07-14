@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import { env } from "./config/env.ts";
+import userRouter from "./routes/users.ts";
 
 export const app = express();
 
@@ -13,3 +14,5 @@ app.get("/health", (req, res) => {
     status: "ok",
   });
 });
+
+app.use("/users", userRouter);
