@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { env } from "./config/env.ts";
 import userRouter from "./routes/users.ts";
-import categoryRouter from "./routes/categories.ts";
+import categoryRouter from "./features/categoreis/category.routes.ts";
 
 export const app = express();
 

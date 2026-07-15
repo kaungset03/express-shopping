@@ -56,7 +56,7 @@ export const productsTable = pgTable("products", {
   name: varchar("name", { length: 255 }).notNull(),
   description: varchar("description", { length: 255 }),
   price: integer("price").notNull(),
-  inStock: integer("in_stock").notNull(),
+  stock: integer("stock").notNull(),
   categoryId: uuid("category_id")
     .references(() => categoriesTable.id)
     .notNull(),

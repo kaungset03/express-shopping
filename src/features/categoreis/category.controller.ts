@@ -4,7 +4,7 @@ import {
   getAllCategoriesService,
   getCategoryService,
   updateCategoryService,
-} from "../services/category.service.ts";
+} from "./category.service.ts";
 import type { Request, Response } from "express";
 
 // get all categories

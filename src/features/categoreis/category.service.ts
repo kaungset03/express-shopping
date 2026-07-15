@@ -4,7 +4,7 @@ import {
   getAllCategoriesQuery,
   getCategoryQuery,
   updateCategoryQuery,
-} from "../repositories/category.repository.ts";
+} from "./category.repository.ts";
 
 export const getAllCategoriesService = async () => {
   const categories = await getAllCategoriesQuery();

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import { db } from "../db/database.ts";
-import { categoriesTable } from "../db/schema.ts";
+import { db } from "../../db/database.ts";
+import { categoriesTable } from "../../db/schema.ts";
 
 export const getAllCategoriesQuery = async () => {
   const categories = await db.select().from(categoriesTable);

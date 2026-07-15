@@ -3,7 +3,7 @@ import {
   createCategory,
   getAllCategories,
   getCategoryById,
-} from "../controllers/category.controller.ts";
+} from "./category.controller.ts";
 const categoryRouter = express.Router();
 
 // GET /categories
