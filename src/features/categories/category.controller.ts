@@ -14,11 +14,7 @@ export const getAllCategories = async (req: Request, res: Response) => {
 };
 
 // get category by id
-export const getCategoryById = async (
-  req: Request,
-  res: Response,
-  next: Function,
-) => {
+export const getCategoryById = async (req: Request, res: Response) => {
   const { id } = req.params;
   const category = await getCategoryService(id as string);
   res.json(category).status(200);
@@ -37,9 +33,6 @@ export const updateCategory = async (req: Request, res: Response) => {
   const { name } = req.body;
 
   const category = await updateCategoryService(id as string, name);
-  if (!category) {
-    return res.json({ message: "Category not found" }).status(404);
-  }
   res.json(category).status(200);
 };
 
@@ -48,8 +41,5 @@ export const deleteCategory = async (req: Request, res: Response) => {
   const { id } = req.params;
 
   const category = await deleteCategoryService(id as string);
-  if (!category) {
-    return res.json({ message: "Category not found" }).status(404);
-  }
   res.json({ message: "Category deleted successfully" }).status(200);
 };

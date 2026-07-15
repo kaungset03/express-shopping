@@ -1,4 +1,8 @@
-import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
+import {
+  createInsertSchema,
+  createSelectSchema,
+  createUpdateSchema,
+} from "drizzle-orm/zod";
 import { productsTable } from "../../db/schema.ts";
 import { z } from "zod";
 
@@ -16,6 +20,20 @@ export const createProductInput = productInsertSchema
   });
 // create product form type
 export type CreateProductInput = z.infer<typeof createProductInput>;
+
+const productUpdateSchema = createUpdateSchema(productsTable);
+export const updateProductInput = productUpdateSchema
+  .omit({
+    id: true,
+  })
+  .extend({
+    name: z.string().min(1, "Name is required").optional(),
+    price: z.number().min(0, "Price must be a positive number").optional(),
+    stock: z.number().min(0, "Stock must be a positive number").optional(),
+    tags: z.array(z.string()).optional(),
+  });
+// update product form type
+export type UpdateProductInput = z.infer<typeof updateProductInput>;
 
 // product select schema
 export const productSelectResponse = createSelectSchema(productsTable);

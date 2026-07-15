@@ -4,6 +4,7 @@ import { productsTable } from "../../db/schema.ts";
 import {
   productSelectResponse,
   type CreateProductInput,
+  type UpdateProductInput,
 } from "./product.schema.ts";
 
 // get all products
@@ -31,4 +32,23 @@ export const getProductQuery = async (id: string) => {
 };
 
 // update product
+export const updateProductQuery = async (
+  id: string,
+  productData: UpdateProductInput,
+) => {
+  const [product] = await db
+    .update(productsTable)
+    .set(productData)
+    .where(eq(productsTable.id, id))
+    .returning();
+  return productSelectResponse.parse(product);
+};
+
 // delete product
+export const deleteProductQuery = async (id: string) => {
+  const [product] = await db
+    .delete(productsTable)
+    .where(eq(productsTable.id, id))
+    .returning();
+  return productSelectResponse.parse(product);
+};

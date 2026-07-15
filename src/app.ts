@@ -1,8 +1,8 @@
 import "dotenv/config";
 import express from "express";
 import { env } from "./config/env.ts";
-import userRouter from "./routes/users.ts";
-import categoryRouter from "./features/categoreis/category.routes.ts";
+import categoryRouter from "./features/categories/category.routes.ts";
+import productRouter from "./features/products/product.routes.ts";
 
 export const app = express();
 
@@ -23,4 +23,4 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/categories", categoryRouter);
-app.use("/users", userRouter);
+app.use("/products", productRouter);

@@ -27,7 +27,13 @@ function validateQuery<T extends z.ZodTypeAny>(schema: T) {
       req.query = validatedQuery;
       next();
     } catch (error) {
-      return res.status(400).json({ error: "Invalid query", details: error });
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({
+          error: "Invalid query parameters",
+          details: error.message,
+        });
+      }
+      next(error);
     }
   };
 }
@@ -39,7 +45,13 @@ function validateParams<T extends z.ZodTypeAny>(schema: T) {
       req.params = validatedParams;
       next();
     } catch (error) {
-      return res.status(400).json({ error: "Invalid params", details: error });
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({
+          error: "Invalid request parameters",
+          details: error.message,
+        });
+      }
+      next(error);
     }
   };
 }
