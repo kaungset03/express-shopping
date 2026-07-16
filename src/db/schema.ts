@@ -41,13 +41,13 @@ export const authAccountsTable = pgTable("auth_accounts", {
 
 export const categoriesTable = pgTable("categories", {
   id: uuid("id").primaryKey().defaultRandom(),
-  name: varchar("name", { length: 255 }).notNull(),
+  name: varchar("name", { length: 255 }).notNull().unique(),
   ...timestamps,
 });
 
 export const tagsTable = pgTable("tags", {
   id: uuid("id").primaryKey().defaultRandom(),
-  name: varchar("name", { length: 255 }).notNull(),
+  name: varchar("name", { length: 255 }).notNull().unique(),
   ...timestamps,
 });
 

@@ -23,3 +23,5 @@ const errorHandler: ErrorRequestHandler = (
     stack: env.NODE_ENV === "development" ? err.stack : undefined,
   });
 };
+
+export default errorHandler;

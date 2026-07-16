@@ -12,7 +12,7 @@ function validateBody<T extends z.ZodTypeAny>(schema: T) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           error: "Validation failed",
-          details: error.message,
+          details: z.treeifyError(error).errors,
         });
       }
       next(error);
@@ -26,14 +26,14 @@ function validateQuery<T extends z.ZodTypeAny>(schema: T) {
       const validatedQuery = schema.parse(req.query) as ParsedQs;
       req.query = validatedQuery;
       next();
-    } catch (error) {
-      if (error instanceof z.ZodError) {
+    } catch (err) {
+      if (err instanceof z.ZodError) {
         return res.status(400).json({
           error: "Invalid query parameters",
-          details: error.message,
+          details: z.treeifyError(err).errors,
         });
       }
-      next(error);
+      next(err);
     }
   };
 }
@@ -44,14 +44,14 @@ function validateParams<T extends z.ZodTypeAny>(schema: T) {
       const validatedParams = schema.parse(req.params) as ParamsDictionary;
       req.params = validatedParams;
       next();
-    } catch (error) {
-      if (error instanceof z.ZodError) {
+    } catch (err) {
+      if (err instanceof z.ZodError) {
         return res.status(400).json({
           error: "Invalid request parameters",
-          details: error.message,
+          details: z.treeifyError(err).errors,
         });
       }
-      next(error);
+      next(err);
     }
   };
 }
