@@ -7,6 +7,8 @@ const categoryInsertSchema = createInsertSchema(categoriesTable);
 export const createCategoryInput = categoryInsertSchema
   .omit({
     id: true,
+    created_at: true,
+    updated_at: true,
   })
   .extend({
     name: z.string().min(1, "Name is required"),

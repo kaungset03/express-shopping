@@ -4,6 +4,7 @@ import cors from "cors";
 import { env } from "./config/env.ts";
 import categoryRouter from "./features/categories/category.routes.ts";
 import productRouter from "./features/products/product.routes.ts";
+import tagRouter from "./features/tags/tag.routes.ts";
 
 export const app = express();
 
@@ -29,3 +30,4 @@ app.get("/health", (req, res) => {
 
 app.use("/categories", categoryRouter);
 app.use("/products", productRouter);
+app.use("/tags", tagRouter);

@@ -1,6 +1,7 @@
 import {
   integer,
   pgEnum,
+  pgSequence,
   pgTable,
   timestamp,
   uuid,
@@ -55,8 +56,9 @@ export const productsTable = pgTable("products", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: varchar("description", { length: 255 }),
-  price: integer("price").notNull(),
+  unitPrice: integer("unit_price").notNull(),
   stock: integer("stock").notNull(),
+  visible: integer("visible").default(1).notNull(),
   categoryId: uuid("category_id")
     .references(() => categoriesTable.id)
     .notNull(),
@@ -73,6 +75,11 @@ export const productTagsTable = pgTable("product_tags", {
   ...timestamps,
 });
 
+export const orderNumberSequence = pgSequence("order_number", {
+  startWith: 1,
+  increment: 1,
+});
+
 export const orderStatusesEnum = pgEnum("order_statuses", [
   "pending",
   "processing",
@@ -80,11 +87,15 @@ export const orderStatusesEnum = pgEnum("order_statuses", [
 ]);
 export const ordersTable = pgTable("orders", {
   id: uuid("id").primaryKey().defaultRandom(),
+  orderNumber: varchar("order_number", { length: 255 }).notNull().unique(),
+  customerName: varchar("customer_name", { length: 255 }).notNull(),
+  customerPhone: varchar("customer_phone", { length: 20 }).notNull(),
+  customerAddress: varchar("customer_address", { length: 255 }).notNull(),
+  totalAmount: integer("total_amount").notNull(),
+  status: orderStatusesEnum("status").notNull(),
   userId: uuid("user_id")
     .references(() => usersTable.id)
     .notNull(),
-  totalAmount: integer("total_amount").notNull(),
-  status: orderStatusesEnum("status").notNull(),
   ...timestamps,
 });
 
@@ -97,6 +108,7 @@ export const orderItemsTable = pgTable("order_items", {
     .references(() => productsTable.id)
     .notNull(),
   quantity: integer("quantity").notNull(),
-  price: integer("price").notNull(),
+  unitPrice: integer("unit_price").notNull(),
+  subTotal: integer("sub_total").notNull(),
   ...timestamps,
 });
