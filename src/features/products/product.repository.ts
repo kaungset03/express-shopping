@@ -1,32 +1,92 @@
 import { eq } from "drizzle-orm";
 import { db } from "../../db/database.ts";
-import { productsTable } from "../../db/schema.ts";
+import { productsTable, productTagsTable } from "../../db/schema.ts";
 import {
+  productSelectResponse,
   type CreateProductInput,
   type UpdateProductInput,
 } from "./product.schema.ts";
 
 // get all products
 export const getAllProductsQuery = async () => {
-  const products = await db.select().from(productsTable);
+  const products = await db.query.productsTable.findMany({
+    with: {
+      category: {
+        columns: {
+          name: true,
+        },
+      },
+      productTags: {
+        columns: {
+          tagId: false,
+          productId: false,
+          created_at: false,
+          updated_at: false,
+        },
+        with: {
+          tag: {
+            columns: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
+    },
+  });
   return products;
 };
 
 // create product
 export const createProductQuery = async (productData: CreateProductInput) => {
-  const [product] = await db
-    .insert(productsTable)
-    .values(productData)
-    .returning();
-  return product;
+  let returnedProduct;
+  await db.transaction(async (tx) => {
+    const [product] = await tx
+      .insert(productsTable)
+      .values(productData)
+      .returning();
+
+    if (productData.tags && productData.tags.length > 0) {
+      await tx.insert(productTagsTable).values(
+        productData.tags.map((tagId) => ({
+          productId: product.id,
+          tagId,
+        })),
+      );
+    }
+    returnedProduct = product;
+  });
+  return returnedProduct;
 };
 
 // get single product
 export const getProductQuery = async (id: string) => {
-  const [product] = await db
-    .select()
-    .from(productsTable)
-    .where(eq(productsTable.id, id));
+  const product = await db.query.productsTable.findFirst({
+    where: { id },
+    with: {
+      category: {
+        columns: {
+          name: true,
+        },
+      },
+      productTags: {
+        columns: {
+          tagId: false,
+          productId: false,
+          created_at: false,
+          updated_at: false,
+        },
+        with: {
+          tag: {
+            columns: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
+    },
+  });
   return product;
 };
 
@@ -35,12 +95,32 @@ export const updateProductQuery = async (
   id: string,
   productData: UpdateProductInput,
 ) => {
-  const [product] = await db
-    .update(productsTable)
-    .set(productData)
-    .where(eq(productsTable.id, id))
-    .returning();
-  return product;
+  let returnedProduct;
+  await db.transaction(async (tx) => {
+    const [product] = await tx
+      .update(productsTable)
+      .set(productData)
+      .where(eq(productsTable.id, id))
+      .returning();
+
+    if (!product) {
+      throw new Error("Product not found");
+    }
+    if (productData.tags) {
+      // delete existing product tags and attach new tags
+      await tx
+        .delete(productTagsTable)
+        .where(eq(productTagsTable.productId, id));
+      await tx.insert(productTagsTable).values(
+        productData.tags.map((tagId) => ({
+          productId: product.id,
+          tagId,
+        })),
+      );
+    }
+    returnedProduct = product;
+  });
+  return returnedProduct;
 };
 
 // delete product

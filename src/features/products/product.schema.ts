@@ -30,6 +30,8 @@ const productUpdateSchema = createUpdateSchema(productsTable);
 export const updateProductInput = productUpdateSchema
   .omit({
     id: true,
+    created_at: true,
+    updated_at: true,
   })
   .extend({
     name: z.string().min(1, "Name is required").optional(),
@@ -44,6 +46,19 @@ export const updateProductInput = productUpdateSchema
 export type UpdateProductInput = z.infer<typeof updateProductInput>;
 
 // product select schema
-export const productSelectResponse = createSelectSchema(productsTable);
+export const productSelectResponse = createSelectSchema(productsTable).extend({
+  category: z.object({
+    name: z.string(),
+  }),
+  productTags: z.array(
+    z.object({
+      tag: z.object({
+        id: z.string(),
+        name: z.string(),
+      }),
+    }),
+  ),
+});
+
 // product select type
 export type ProductSelectResponse = z.infer<typeof productSelectResponse>;

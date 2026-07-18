@@ -1,3 +1,4 @@
+import { getCategoryQuery } from "../categories/category.repository.ts";
 import {
   createProductQuery,
   deleteProductQuery,
@@ -17,6 +18,12 @@ export const getAllProductsService = async () => {
 };
 
 export const createProductService = async (productData: CreateProductInput) => {
+  // check category exists
+  const category = await getCategoryQuery(productData.categoryId);
+  if (!category) {
+    throw new Error("Category not found");
+  }
+  // check tags exists
   const product = await createProductQuery(productData);
   return product;
 };
@@ -30,6 +37,12 @@ export const updateProductService = async (
   id: string,
   productData: UpdateProductInput,
 ) => {
+  if (productData.categoryId) {
+    const category = await getCategoryQuery(productData.categoryId);
+    if (!category) {
+      throw new Error("Category not found");
+    }
+  }
   const product = await updateProductQuery(id, productData);
   return product;
 };
