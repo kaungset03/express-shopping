@@ -1,10 +1,10 @@
+import { z } from "zod";
 import {
   createInsertSchema,
   createSelectSchema,
   createUpdateSchema,
 } from "drizzle-orm/zod";
 import { productsTable } from "../../db/schema.ts";
-import { z } from "zod";
 
 const productInsertSchema = createInsertSchema(productsTable);
 // create product form schema
@@ -16,8 +16,11 @@ export const createProductInput = productInsertSchema
   })
   .extend({
     name: z.string().min(1, "Name is required"),
-    price: z.number().min(0, "Price must be a positive number"),
+    description: z.string().optional(),
+    unitPrice: z.number().min(0, "Price must be a positive number"),
     stock: z.number().min(0, "Stock must be a positive number"),
+    visible: z.number().optional(),
+    categoryId: z.uuid("Category ID must be a valid UUID"),
     tags: z.array(z.string()).optional(),
   });
 // create product form type
@@ -30,8 +33,11 @@ export const updateProductInput = productUpdateSchema
   })
   .extend({
     name: z.string().min(1, "Name is required").optional(),
-    price: z.number().min(0, "Price must be a positive number").optional(),
+    description: z.string().optional(),
+    unitPrice: z.number().min(0, "Price must be a positive number").optional(),
     stock: z.number().min(0, "Stock must be a positive number").optional(),
+    visible: z.number().optional(),
+    categoryId: z.uuid("Category ID must be a valid UUID").optional(),
     tags: z.array(z.string()).optional(),
   });
 // update product form type

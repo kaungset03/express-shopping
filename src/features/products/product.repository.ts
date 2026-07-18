@@ -2,7 +2,6 @@ import { eq } from "drizzle-orm";
 import { db } from "../../db/database.ts";
 import { productsTable } from "../../db/schema.ts";
 import {
-  productSelectResponse,
   type CreateProductInput,
   type UpdateProductInput,
 } from "./product.schema.ts";
@@ -10,7 +9,7 @@ import {
 // get all products
 export const getAllProductsQuery = async () => {
   const products = await db.select().from(productsTable);
-  return productSelectResponse.array().parse(products);
+  return products;
 };
 
 // create product
@@ -19,7 +18,7 @@ export const createProductQuery = async (productData: CreateProductInput) => {
     .insert(productsTable)
     .values(productData)
     .returning();
-  return productSelectResponse.parse(product);
+  return product;
 };
 
 // get single product
@@ -28,7 +27,7 @@ export const getProductQuery = async (id: string) => {
     .select()
     .from(productsTable)
     .where(eq(productsTable.id, id));
-  return productSelectResponse.parse(product);
+  return product;
 };
 
 // update product
@@ -41,7 +40,7 @@ export const updateProductQuery = async (
     .set(productData)
     .where(eq(productsTable.id, id))
     .returning();
-  return productSelectResponse.parse(product);
+  return product;
 };
 
 // delete product
@@ -50,5 +49,5 @@ export const deleteProductQuery = async (id: string) => {
     .delete(productsTable)
     .where(eq(productsTable.id, id))
     .returning();
-  return productSelectResponse.parse(product);
+  return product;
 };
