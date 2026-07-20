@@ -6,6 +6,8 @@ import categoryRouter from "./features/categories/category.routes.ts";
 import productRouter from "./features/products/product.routes.ts";
 import tagRouter from "./features/tags/tag.routes.ts";
 import errorHandler from "./middlewares/errorHandler.ts";
+import authRouter from "./features/auth/auth.routes.ts";
+import authenticate from "./middlewares/authenticate.ts";
 
 export const app = express();
 
@@ -29,8 +31,16 @@ app.get("/health", (req, res) => {
   });
 });
 
+app.use("/auth", authRouter);
 app.use("/categories", categoryRouter);
 app.use("/products", productRouter);
 app.use("/tags", tagRouter);
+
+app.use("/user", authenticate, (req, res) => {
+  res.json({
+    message: "User authenticated successfully",
+    user: req.user,
+  });
+});
 
 app.use(errorHandler);

@@ -41,11 +41,13 @@ export const getAllProductsQuery = async () => {
 export const createProductQuery = async (productData: CreateProductInput) => {
   let returnedProduct;
   await db.transaction(async (tx) => {
+    // insert data into products table
     const [product] = await tx
       .insert(productsTable)
       .values(productData)
       .returning();
 
+    // if there is tags, insert data into product_tags table
     if (productData.tags && productData.tags.length > 0) {
       await tx.insert(productTagsTable).values(
         productData.tags.map((tagId) => ({

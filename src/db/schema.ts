@@ -41,6 +41,18 @@ export const authAccountsTable = pgTable("auth_accounts", {
   ...timestamps,
 });
 
+export const refreshTokensTable = pgTable("refresh_tokens", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .references(() => usersTable.id)
+    .notNull(),
+  tokenHash: varchar("token_hash", { length: 255 }).notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  revokedAt: timestamp("revoked_at"),
+  deviceName: varchar("device_name", { length: 255 }),
+  ...timestamps,
+});
+
 export const categoriesTable = pgTable("categories", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull().unique(),
@@ -58,7 +70,7 @@ export const productsTable = pgTable("products", {
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   unitPrice: integer("unit_price").notNull(),
-  stock: integer("stock").notNull(),
+  stock: integer("stock").notNull().default(0),
   visible: integer("visible").default(1).notNull(),
   categoryId: uuid("category_id")
     .references(() => categoriesTable.id)
