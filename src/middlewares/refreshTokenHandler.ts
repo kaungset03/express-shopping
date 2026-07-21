@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { jwtVerify } from "jose/jwt/verify";
 import { env } from "../config/env.ts";
 import ca from "zod/v4/locales/ca.cjs";
+import { findValidRefreshToken } from "../features/auth/auth.repository.ts";
 
 const refreshTokenHandler = async (
   req: Request,
@@ -22,6 +23,12 @@ const refreshTokenHandler = async (
     // check if the token type is refresh
     if (payload.type !== "refresh") {
       return res.status(403).json({ message: "Invalid token type" });
+    }
+
+    // check token in the database
+    const validRefreshToken = await findValidRefreshToken(refreshToken);
+    if (!validRefreshToken) {
+      return res.status(403).json({ message: "Refresh token is invalid" });
     }
 
     req.user = payload;

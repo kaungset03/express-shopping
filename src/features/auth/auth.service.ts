@@ -1,5 +1,9 @@
 import type { LoginInput, RegisterInput } from "./auth.schema.ts";
-import { createUser, findUserByEmail } from "./auth.repository.ts";
+import {
+  createUser,
+  findUserByEmail,
+  saveRefreshToken,
+} from "./auth.repository.ts";
 import {
   compareHashedText,
   generateAccessToken,
@@ -12,7 +16,10 @@ export const registerService = async (userData: RegisterInput) => {
   const newUser = await createUser(userData);
   // create access token and refresh token
   const accessToken = await generateAccessToken(newUser.id, newUser.role);
-  const refreshToken = await generateRefreshToken(newUser.id, newUser.role);
+  const refreshToken = await generateRefreshTokenService(
+    newUser.id,
+    newUser.role,
+  );
   return { newUser, accessToken, refreshToken };
 };
 
@@ -38,6 +45,15 @@ export const loginService = async (loginData: LoginInput) => {
 
   // Generate access token
   const accessToken = await generateAccessToken(user.id, user.role);
-  const refreshToken = await generateRefreshToken(user.id, user.role);
+  const refreshToken = await generateRefreshTokenService(user.id, user.role);
   return { user, accessToken, refreshToken };
+};
+
+const generateRefreshTokenService = async (
+  userId: string,
+  userRole: string,
+) => {
+  const refreshToken = await generateRefreshToken(userId, userRole);
+  await saveRefreshToken(userId, refreshToken);
+  return refreshToken;
 };

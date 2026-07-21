@@ -1,8 +1,12 @@
 import { eq } from "drizzle-orm";
 import { db } from "../../db/database.ts";
-import { authAccountsTable, usersTable } from "../../db/schema.ts";
+import {
+  authAccountsTable,
+  refreshTokensTable,
+  usersTable,
+} from "../../db/schema.ts";
 import { userResponseSchema, type RegisterInput } from "./auth.schema.ts";
-import { hashText } from "../../utils/utils.ts";
+import { hashRefreshToken, hashText } from "../../utils/utils.ts";
 
 export const createUser = async (userData: RegisterInput) => {
   // insert data into the users table
@@ -46,4 +50,42 @@ export const findUserByEmail = async (email: string) => {
     },
   });
   return user;
+};
+
+export const findValidRefreshToken = async (token: string) => {
+  const hashedToken = hashRefreshToken(token);
+  const refreshToken = await db.query.refreshTokensTable.findFirst({
+    where: {
+      tokenHash: hashedToken,
+      revokedAt: undefined,
+      expiresAt: {
+        gte: new Date(),
+      },
+    },
+  });
+  console.log("refreshToken", refreshToken);
+  return refreshToken;
+};
+
+export const revokeRefreshToken = async (token: string) => {
+  const hashedToken = hashRefreshToken(token);
+  const result = await db
+    .update(refreshTokensTable)
+    .set({ revokedAt: new Date() })
+    .where(eq(refreshTokensTable.tokenHash, hashedToken))
+    .returning();
+  return result;
+};
+
+export const saveRefreshToken = async (
+  userId: string,
+  refreshToken: string,
+) => {
+  const hashedRefreshToken = hashRefreshToken(refreshToken);
+  await db.insert(refreshTokensTable).values({
+    userId,
+    tokenHash: hashedRefreshToken,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    deviceName: "Unknown Device",
+  });
 };

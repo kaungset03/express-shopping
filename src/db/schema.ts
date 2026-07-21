@@ -41,6 +41,18 @@ export const authAccountsTable = pgTable("auth_accounts", {
   ...timestamps,
 });
 
+export const refreshTokensTable = pgTable("refresh_tokens", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .references(() => usersTable.id)
+    .notNull(),
+  tokenHash: varchar("token_hash", { length: 255 }).notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  revokedAt: timestamp("revoked_at"),
+  deviceName: varchar("device_name", { length: 255 }),
+  ...timestamps,
+});
+
 export const categoriesTable = pgTable("categories", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull().unique(),

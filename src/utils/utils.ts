@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 import { SignJWT } from "jose";
 import { env } from "../config/env.ts";
 
@@ -52,4 +53,8 @@ export const hashText = async (text: string) => {
 export const compareHashedText = async (text: string, hashedText: string) => {
   const isMatch = await bcrypt.compare(text, hashedText);
   return isMatch;
+};
+
+export const hashRefreshToken = (refreshToken: string) => {
+  return crypto.createHash("sha256").update(refreshToken).digest("hex");
 };

@@ -50,5 +50,6 @@ export const refreshToken = async (req: Request, res: Response) => {
     user.sub as string,
     user.role as string,
   );
+
   res.json({ accessToken });
 };

@@ -4,6 +4,7 @@ import {
   categoriesTable,
   productTagsTable,
   productsTable,
+  refreshTokensTable,
   tagsTable,
   usersTable,
 } from "./schema.ts";
@@ -16,6 +17,7 @@ const relations = defineRelations(
     productsTable,
     tagsTable,
     usersTable,
+    refreshTokensTable,
   },
   (r) => ({
     productsTable: {
@@ -58,6 +60,17 @@ const relations = defineRelations(
       authAccounts: r.one.authAccountsTable({
         from: r.usersTable.id,
         to: r.authAccountsTable.userId,
+      }),
+      refreshTokens: r.many.refreshTokensTable({
+        from: r.usersTable.id,
+        to: r.refreshTokensTable.userId,
+      }),
+    },
+
+    refreshTokensTable: {
+      user: r.one.usersTable({
+        from: r.refreshTokensTable.userId,
+        to: r.usersTable.id,
       }),
     },
 
