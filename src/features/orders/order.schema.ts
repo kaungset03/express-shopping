@@ -7,8 +7,11 @@ export const createOrderInput = baseInsertSchema
   .omit({
     id: true,
     orderNumber: true,
-    created_at: true,
-    updated_at: true,
+    createdAt: true,
+    updatedAt: true,
+    totalAmount: true,
+    status: true,
+    userId: true,
   })
   .extend({
     customerName: z.string().min(1, "Customer name is required"),
@@ -22,7 +25,6 @@ export const createOrderInput = baseInsertSchema
       })
       .array()
       .min(1, "At least one product is required"),
-    status: z.enum(["pending", "processing", "delivered"]).default("pending"),
   });
 
-export type CreateOrderInput = typeof createOrderInput;
+export type CreateOrderInput = z.infer<typeof createOrderInput>;

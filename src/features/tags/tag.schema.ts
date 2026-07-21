@@ -11,8 +11,8 @@ const tagInsertSchema = createInsertSchema(tagsTable);
 export const createTagInput = tagInsertSchema
   .omit({
     id: true,
-    created_at: true,
-    updated_at: true,
+    createdAt: true,
+    updatedAt: true,
   })
   .extend({
     name: z.string().min(1, "Name is required"),
@@ -25,8 +25,8 @@ const tagUpdateSchema = createUpdateSchema(tagsTable);
 export const updateTagInput = tagUpdateSchema
   .omit({
     id: true,
-    created_at: true,
-    updated_at: true,
+    createdAt: true,
+    updatedAt: true,
   })
   .extend({
     name: z.string().min(1, "Name is required"),

@@ -2,6 +2,9 @@ import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { SignJWT } from "jose";
 import { env } from "../config/env.ts";
+import { db } from "../db/database.ts";
+import { sql } from "drizzle-orm";
+import { orderNumberSequence } from "../db/schema.ts";
 
 const generateOrderNumber = (sequence: number) => {
   const date = new Date();
@@ -57,4 +60,13 @@ export const compareHashedText = async (text: string, hashedText: string) => {
 
 export const hashRefreshToken = (refreshToken: string) => {
   return crypto.createHash("sha256").update(refreshToken).digest("hex");
+};
+
+export const getOrderNumber = async () => {
+  const result = await db.execute(
+    sql`SELECT nextval('${sql.raw(orderNumberSequence.seqName!)}') AS value`,
+  );
+  const sequence = result.rows[0].value as number;
+
+  return `ORD-${sequence.toString().padStart(8, "0")}`;
 };

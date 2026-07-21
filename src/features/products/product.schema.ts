@@ -11,8 +11,8 @@ const productInsertSchema = createInsertSchema(productsTable);
 export const createProductInput = productInsertSchema
   .omit({
     id: true,
-    created_at: true,
-    updated_at: true,
+    createdAt: true,
+    updatedAt: true,
   })
   .extend({
     name: z.string().min(1, "Name is required"),
@@ -30,8 +30,8 @@ const productUpdateSchema = createUpdateSchema(productsTable);
 export const updateProductInput = productUpdateSchema
   .omit({
     id: true,
-    created_at: true,
-    updated_at: true,
+    createdAt: true,
+    updatedAt: true,
   })
   .extend({
     name: z.string().min(1, "Name is required").optional(),
