@@ -8,14 +8,14 @@ function validateBody<T extends z.ZodTypeAny>(schema: T) {
     try {
       req.body = schema.parse(req.body);
       next();
-    } catch (error) {
-      if (error instanceof z.ZodError) {
+    } catch (err) {
+      if (err instanceof z.ZodError) {
         return res.status(400).json({
           error: "Validation failed",
-          details: error.issues,
+          details: err.issues,
         });
       }
-      next(error);
+      next(err);
     }
   };
 }

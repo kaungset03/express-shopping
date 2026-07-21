@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { loginService, registerService } from "./auth.service.ts";
+import {
+  loginService,
+  logoutService,
+  registerService,
+} from "./auth.service.ts";
 import { loginSchema, registerSchema } from "./auth.schema.ts";
 import { generateAccessToken } from "../../utils/utils.ts";
 
@@ -36,6 +40,20 @@ export const loginUser = async (req: Request, res: Response) => {
     },
     accessToken,
     message: "User logged in successfully",
+  });
+};
+
+export const logoutUser = async (req: Request, res: Response) => {
+  // revoke the current refresh token from the database or cache
+  const refreshToken = req.cookies.refreshToken;
+  await logoutService(refreshToken);
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  });
+  res.status(200).json({
+    message: "User logged out successfully",
   });
 };
 

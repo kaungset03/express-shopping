@@ -2,6 +2,7 @@ import type { LoginInput, RegisterInput } from "./auth.schema.ts";
 import {
   createUser,
   findUserByEmail,
+  revokeRefreshToken,
   saveRefreshToken,
 } from "./auth.repository.ts";
 import {
@@ -47,6 +48,13 @@ export const loginService = async (loginData: LoginInput) => {
   const accessToken = await generateAccessToken(user.id, user.role);
   const refreshToken = await generateRefreshTokenService(user.id, user.role);
   return { user, accessToken, refreshToken };
+};
+
+export const logoutService = async (token?: string) => {
+  // Revoke the current refresh token from the database or cache
+  if (token) {
+    await revokeRefreshToken(token);
+  }
 };
 
 const generateRefreshTokenService = async (

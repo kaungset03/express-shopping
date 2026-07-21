@@ -57,24 +57,24 @@ export const findValidRefreshToken = async (token: string) => {
   const refreshToken = await db.query.refreshTokensTable.findFirst({
     where: {
       tokenHash: hashedToken,
-      revokedAt: undefined,
+      revokedAt: {
+        isNull: true,
+      },
       expiresAt: {
         gte: new Date(),
       },
     },
   });
-  console.log("refreshToken", refreshToken);
+  console.log("Found refresh token:", refreshToken);
   return refreshToken;
 };
 
 export const revokeRefreshToken = async (token: string) => {
   const hashedToken = hashRefreshToken(token);
-  const result = await db
+  await db
     .update(refreshTokensTable)
     .set({ revokedAt: new Date() })
-    .where(eq(refreshTokensTable.tokenHash, hashedToken))
-    .returning();
-  return result;
+    .where(eq(refreshTokensTable.tokenHash, hashedToken));
 };
 
 export const saveRefreshToken = async (

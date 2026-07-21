@@ -10,8 +10,12 @@ import {
 } from "drizzle-orm/pg-core";
 
 export const timestamps = {
-  created_at: timestamp().defaultNow().notNull(),
-  updated_at: timestamp(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date()),
 };
 
 export const rolesEnum = pgEnum("roles", ["customer", "admin", "editor"]);
@@ -47,8 +51,8 @@ export const refreshTokensTable = pgTable("refresh_tokens", {
     .references(() => usersTable.id)
     .notNull(),
   tokenHash: varchar("token_hash", { length: 255 }).notNull(),
-  expiresAt: timestamp("expires_at").notNull(),
-  revokedAt: timestamp("revoked_at"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
   deviceName: varchar("device_name", { length: 255 }),
   ...timestamps,
 });
