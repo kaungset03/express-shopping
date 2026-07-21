@@ -1,3 +1,4 @@
+import bcrypt from "bcrypt";
 import { SignJWT } from "jose";
 import { env } from "../config/env.ts";
 
@@ -13,21 +14,42 @@ const generateOrderNumber = (sequence: number) => {
   return `ORD-${year}${month}${day}-${number}`;
 };
 
-// sub = userId, role = userRole, type = access | refresh
-
-export const generateToken = async (
-  sub: string,
-  role: string,
-  type: "access" | "refresh",
-) => {
+// sub = userId, role = userRole, type = access
+export const generateAccessToken = async (sub: string, role: string) => {
   const JWT_SECRET = env.JWT_SECRET;
   const secret = new TextEncoder().encode(JWT_SECRET);
 
-  const token = await new SignJWT({ sub, role, type })
+  const token = await new SignJWT({ sub, role, type: "access" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime(type === "access" ? "15m" : "7d")
+    .setExpirationTime("15m")
     .sign(secret);
 
   return token;
+};
+
+export const generateRefreshToken = async (sub: string, role: string) => {
+  const REFRESH_SECRET = env.REFRESH_SECRET;
+  const secret = new TextEncoder().encode(REFRESH_SECRET);
+
+  const token = await new SignJWT({ sub, role, type: "refresh" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("7d")
+    .sign(secret);
+
+  return token;
+};
+
+// hashed text
+export const hashText = async (text: string) => {
+  const saltRounds = env.SALT_ROUNDS;
+  const hashedText = await bcrypt.hash(text, saltRounds);
+  return hashedText;
+};
+
+// compare text with hashed text
+export const compareHashedText = async (text: string, hashedText: string) => {
+  const isMatch = await bcrypt.compare(text, hashedText);
+  return isMatch;
 };

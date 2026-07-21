@@ -12,7 +12,7 @@ function validateBody<T extends z.ZodTypeAny>(schema: T) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           error: "Validation failed",
-          details: z.treeifyError(error).errors,
+          details: error.issues,
         });
       }
       next(error);
@@ -30,7 +30,7 @@ function validateQuery<T extends z.ZodTypeAny>(schema: T) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({
           error: "Invalid query parameters",
-          details: z.treeifyError(err).errors,
+          details: err.issues,
         });
       }
       next(err);
@@ -48,7 +48,7 @@ function validateParams<T extends z.ZodTypeAny>(schema: T) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({
           error: "Invalid request parameters",
-          details: z.treeifyError(err).errors,
+          details: err.issues,
         });
       }
       next(err);

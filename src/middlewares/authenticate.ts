@@ -11,18 +11,21 @@ const authenticate = async (
   const token = authHeader && authHeader.split(" ")[1];
 
   if (!token) {
-    return res.status(401).json({ message: "Token missing" });
+    return res.status(401).json({ message: "Token is missing" });
   }
 
   try {
     const JWT_SECRET = env.JWT_SECRET;
     const secret = new TextEncoder().encode(JWT_SECRET);
     const { payload } = await jwtVerify(token, secret);
-    console.log(payload);
+    // check if the token type is access
+    if (payload.type !== "access") {
+      return res.status(403).json({ message: "Invalid token type" });
+    }
     req.user = payload;
     next();
   } catch (error) {
-    return next({ statusCode: 401, message: "Invalid token" });
+    return res.status(403).json({ message: "Token is invalid" });
   }
 };
 

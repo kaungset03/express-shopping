@@ -1,11 +1,8 @@
 import { eq } from "drizzle-orm";
 import { db } from "../../db/database.ts";
-import {
-  authAccountsTable,
-  refreshTokensTable,
-  usersTable,
-} from "../../db/schema.ts";
+import { authAccountsTable, usersTable } from "../../db/schema.ts";
 import { userResponseSchema, type RegisterInput } from "./auth.schema.ts";
+import { hashText } from "../../utils/utils.ts";
 
 export const createUser = async (userData: RegisterInput) => {
   // insert data into the users table
@@ -20,9 +17,11 @@ export const createUser = async (userData: RegisterInput) => {
       })
       .returning();
 
+    const hashedPassword = await hashText(userData.password);
+
     await tx.insert(authAccountsTable).values({
       userId: user[0].id,
-      password: userData.password, // hash here before saving in production
+      password: hashedPassword,
       provider: "email",
       providerAccountId: userData.email,
     });
@@ -47,16 +46,4 @@ export const findUserByEmail = async (email: string) => {
     },
   });
   return user;
-};
-
-export const saveRefreshToken = async (
-  userId: string,
-  refreshToken: string,
-) => {
-  await db.insert(refreshTokensTable).values({
-    userId,
-    tokenHash: refreshToken, // hash here before saving in production
-    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // expires in 7 days
-    deviceName: "Unknown Device", // You can replace this with actual device info if available
-  });
 };
