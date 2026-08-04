@@ -1,10 +1,11 @@
+import { AppError } from "../../types/AppError.ts";
 import { getCategoryQuery } from "../categories/category.repository.ts";
 import {
   createProductQuery,
-  deleteProductQuery,
   getAllProductsQuery,
   getProductQuery,
   updateProductQuery,
+  updateProductVisibilityQuery,
 } from "./product.repository.ts";
 import type {
   CreateProductInput,
@@ -40,14 +41,17 @@ export const updateProductService = async (
   if (productData.categoryId) {
     const category = await getCategoryQuery(productData.categoryId);
     if (!category) {
-      throw new Error("Category not found");
+      throw new AppError("Category not found", 404);
     }
   }
   const product = await updateProductQuery(id, productData);
   return product;
 };
 
-export const deleteProductService = async (id: string) => {
-  const product = await deleteProductQuery(id);
+export const updateProductVisibilityService = async (
+  id: string,
+  isVisible: boolean,
+) => {
+  const product = await updateProductVisibilityQuery(id, isVisible);
   return product;
 };

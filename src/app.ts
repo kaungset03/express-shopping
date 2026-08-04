@@ -10,6 +10,8 @@ import errorHandler from "./middlewares/errorHandler.ts";
 import authRouter from "./features/auth/auth.routes.ts";
 import authenticate from "./middlewares/authenticate.ts";
 import orderRouter from "./features/orders/order.routes.ts";
+import adminProductRouter from "./features/products/product.admin.routes.ts";
+import checkAdmin from "./middlewares/checkAdmin.ts";
 
 export const app = express();
 
@@ -37,7 +39,11 @@ app.get("/health", (req, res) => {
 app.use("/auth", authRouter);
 
 app.use("/categories", categoryRouter);
-app.use("/products", productRouter);
+//app.use("/products", productRouter);
+
+app.use("/admin/products", authenticate, checkAdmin, adminProductRouter);
+
+
 app.use("/tags", tagRouter);
 app.use("/user", authenticate);
 app.use("/orders", orderRouter);

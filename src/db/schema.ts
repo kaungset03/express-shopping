@@ -7,6 +7,7 @@ import {
   timestamp,
   uuid,
   varchar,
+  boolean,
 } from "drizzle-orm/pg-core";
 
 export const timestamps = {
@@ -76,7 +77,7 @@ export const productsTable = pgTable("products", {
   description: text("description"),
   unitPrice: integer("unit_price").notNull(),
   stock: integer("stock").notNull().default(0),
-  visible: integer("visible").default(1).notNull(),
+  isVisible: boolean("is_visible").notNull().default(true),
   categoryId: uuid("category_id")
     .references(() => categoriesTable.id)
     .notNull(),

@@ -1,9 +1,9 @@
 import {
   createProductService,
-  deleteProductService,
   getAllProductsService,
   getProductService,
   updateProductService,
+  updateProductVisibilityService,
 } from "./product.service.ts";
 import type { Request, Response } from "express";
 
@@ -35,10 +35,11 @@ export const updateProduct = async (req: Request, res: Response) => {
     .status(200);
 };
 
-export const deleteProduct = async (req: Request, res: Response) => {
+export const updateProductVisibility = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const product = await deleteProductService(id as string);
+  const { isVisible } = req.body;
+  const product = await updateProductVisibilityService(id as string, isVisible as boolean);
   res
-    .json({ message: "Product deleted successfully", data: product })
+    .json({ message: "Product visibility updated successfully", data: product })
     .status(200);
 };

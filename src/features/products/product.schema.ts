@@ -15,11 +15,11 @@ export const createProductInput = productInsertSchema
     updatedAt: true,
   })
   .extend({
-    name: z.string().min(1, "Name is required"),
+    name: z.string("Product Name is required").min(1, "Name is required"),
     description: z.string().optional(),
-    unitPrice: z.number().min(0, "Price must be a positive number"),
-    stock: z.number().min(0, "Stock must be a positive number"),
-    visible: z.number().optional(),
+    unitPrice: z.number("Unit Price is required").min(0, "Price must be a positive number"),
+    stock: z.number("Stock is required").min(0, "Stock must be a positive number"),
+    isVisible: z.boolean().optional().default(true),
     categoryId: z.uuid("Category ID must be a valid UUID"),
     tags: z.array(z.string()).optional(),
   });
@@ -34,11 +34,11 @@ export const updateProductInput = productUpdateSchema
     updatedAt: true,
   })
   .extend({
-    name: z.string().min(1, "Name is required").optional(),
+    name: z.string("Product Name is required").min(1, "Name is required").optional(),
     description: z.string().optional(),
-    unitPrice: z.number().min(0, "Price must be a positive number").optional(),
-    stock: z.number().min(0, "Stock must be a positive number").optional(),
-    visible: z.number().optional(),
+    unitPrice: z.number("Unit Price is required").min(0, "Price must be a positive number").optional(),
+    stock: z.number("Stock is required").min(0, "Stock must be a positive number").optional(),
+    isVisible: z.boolean("Product Visibility is required").optional(),
     categoryId: z.uuid("Category ID must be a valid UUID").optional(),
     tags: z.array(z.string()).optional(),
   });
@@ -62,3 +62,10 @@ export const productSelectResponse = createSelectSchema(productsTable).extend({
 
 // product select type
 export type ProductSelectResponse = z.infer<typeof productSelectResponse>;
+
+
+export const updateProductVisibilityInput = z.object({
+  isVisible: z.boolean("Product Visibility is required"),
+});
+
+export type UpdateProductVisibilityInput = z.infer<typeof updateProductVisibilityInput>;

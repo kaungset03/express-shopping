@@ -9,7 +9,11 @@ import {
 
 // get all products
 export const getAllProductsQuery = async () => {
+  // based on role, filter with is_visible
   const products = await db.query.productsTable.findMany({
+    where: {
+      isVisible: true,
+    },
     with: {
       category: {
         columns: {
@@ -125,10 +129,14 @@ export const updateProductQuery = async (
   return returnedProduct;
 };
 
-// delete product
-export const deleteProductQuery = async (id: string) => {
+// update product visibility
+export const updateProductVisibilityQuery = async (
+  id: string,
+  isVisible: boolean,
+) => {
   const [product] = await db
-    .delete(productsTable)
+    .update(productsTable)
+    .set({ isVisible })
     .where(eq(productsTable.id, id))
     .returning();
   return product;
