@@ -2,6 +2,22 @@ import type { CreateOrderInput } from "./order.schema.ts";
 import { orderItemsTable, ordersTable } from "../../db/schema.ts";
 import { db } from "../../db/database.ts";
 
+export const getAllOrdersQuery = async () => {
+  const orders = await db.select().from(ordersTable);
+  return orders;
+};
+
+// // get order details by id
+// export const getOrderByIdQuery = async (orderId: string) => {
+//   const order = await db
+//     .select()
+//     .from(ordersTable)
+//     .where(ordersTable.id.eq(orderId))
+//     .leftJoin(orderItemsTable, orderItemsTable.orderId.eq(ordersTable.id));
+//   return order;
+// }
+
+
 // create order
 export const createOrderQuery = async (
   userId: string,

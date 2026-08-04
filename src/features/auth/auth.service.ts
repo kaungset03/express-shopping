@@ -13,22 +13,29 @@ import {
 import { AppError } from "../../types/AppError.ts";
 
 export const registerService = async (userData: RegisterInput) => {
-  // call create user function from auth.repository.ts
-  const newUser = await createUser(userData);
-  // create access token and refresh token
-  const accessToken = await generateAccessToken(newUser.id, newUser.role);
-  const refreshToken = await generateRefreshTokenService(
-    newUser.id,
-    newUser.role,
-  );
-  return { newUser, accessToken, refreshToken };
+  const existingUser = await findUserByEmail(userData.email);
+  if (existingUser) {
+    throw new AppError("User already exists!", 400);
+  }
+  try {
+    const newUser = await createUser(userData);
+    // create access token and refresh token
+    const accessToken = await generateAccessToken(newUser.id, newUser.role);
+    const refreshToken = await generateRefreshTokenService(
+      newUser.id,
+      newUser.role,
+    );
+    return { newUser, accessToken, refreshToken };
+  } catch (error) {
+    throw new AppError("Failed to register user", 500);
+  }
 };
 
 export const loginService = async (loginData: LoginInput) => {
   // Find the user by email
   const user = await findUserByEmail(loginData.email);
   if (!user) {
-    throw new Error("User does not exist!");
+    throw new AppError("User does not exist!", 400);
   }
 
   // Check if the provided password matches the stored password

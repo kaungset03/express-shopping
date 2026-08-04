@@ -37,6 +37,7 @@ export const authAccountsTable = pgTable("auth_accounts", {
   userId: uuid("user_id")
     .references(() => usersTable.id)
     .notNull(),
+  username: varchar("username", { length: 255 }),
   password: varchar("password", { length: 255 }),
   provider: providersEnum("provider").notNull(),
   providerAccountId: varchar("provider_account_id", {

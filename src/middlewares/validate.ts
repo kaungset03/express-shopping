@@ -10,10 +10,12 @@ function validateBody<T extends z.ZodTypeAny>(schema: T) {
       next();
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({
-          error: "Validation failed",
-          details: err.issues,
+        const errorMessages = err.issues.map((issue) => {
+          return issue.message;
         });
+        return res
+          .status(400)
+          .json({ error: "Invalid data", message: errorMessages });
       }
       next(err);
     }
@@ -28,10 +30,12 @@ function validateQuery<T extends z.ZodTypeAny>(schema: T) {
       next();
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({
-          error: "Invalid query parameters",
-          details: err.issues,
+        const errorMessages = err.issues.map((issue) => {
+          return issue.message;
         });
+        return res
+          .status(400)
+          .json({ error: "Invalid data", message: errorMessages });
       }
       next(err);
     }
@@ -46,10 +50,12 @@ function validateParams<T extends z.ZodTypeAny>(schema: T) {
       next();
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({
-          error: "Invalid request parameters",
-          details: err.issues,
+        const errorMessages = err.issues.map((issue) => {
+          return issue.message;
         });
+        return res
+          .status(400)
+          .json({ error: "Invalid data", message: errorMessages });
       }
       next(err);
     }

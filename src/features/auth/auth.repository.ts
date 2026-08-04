@@ -25,8 +25,9 @@ export const createUser = async (userData: RegisterInput) => {
 
     await tx.insert(authAccountsTable).values({
       userId: user[0].id,
+      username: userData.username,
       password: hashedPassword,
-      provider: "email",
+      provider: userData.provider,
       providerAccountId: userData.email,
     });
     newUser = user[0];

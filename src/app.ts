@@ -24,7 +24,7 @@ app.listen(env.PORT, () => {
 
 app.get("/", (req, res) => {
   res.json({
-    message: "Welcome to the Express Shopping API",
+    message: "Hello World",
   });
 });
 
@@ -35,17 +35,6 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/auth", authRouter);
-
-// routes for customers
-// get all products (with filtering, sorting, and pagination)
-// get product by id
-// get all categories
-// get products by category
-// get all tags
-// get products by tag
-// get his owned orders
-// get his owned order by id
-// create order
 
 app.use("/categories", categoryRouter);
 app.use("/products", productRouter);

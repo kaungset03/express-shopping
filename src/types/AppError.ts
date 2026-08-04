@@ -8,9 +8,8 @@ export class AppError extends Error {
 
     this.statusCode = statusCode;
     this.status = `${statusCode}`.startsWith("4") ? "fail" : "error";
-    this.isOperational = true; // Marks trusted operational errors
+    this.isOperational = true;
 
-    // Restore prototype chain (required when extending built-in classes in TS)
     Object.setPrototypeOf(this, new.target.prototype);
 
     Error.captureStackTrace(this, this.constructor);

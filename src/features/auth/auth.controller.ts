@@ -4,18 +4,14 @@ import {
   logoutService,
   registerService,
 } from "./auth.service.ts";
-import { loginSchema, registerSchema } from "./auth.schema.ts";
 import { generateAccessToken } from "../../utils/utils.ts";
 
 //
 export const registerUser = async (req: Request, res: Response) => {
-  const data = registerSchema.parse(req.body);
-  const { newUser, accessToken, refreshToken } = await registerService(data);
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-  });
+  const { newUser, accessToken, refreshToken } = await registerService(
+    req.body,
+  );
+  setCookieOptions(res, "refreshToken", refreshToken);
   res.status(201).json({
     data: newUser,
     accessToken,
@@ -24,13 +20,8 @@ export const registerUser = async (req: Request, res: Response) => {
 };
 
 export const loginUser = async (req: Request, res: Response) => {
-  const data = loginSchema.parse(req.body);
-  const { user, accessToken, refreshToken } = await loginService(data);
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-  });
+  const { user, accessToken, refreshToken } = await loginService(req.body);
+  setCookieOptions(res, "refreshToken", refreshToken);
   res.status(200).json({
     data: {
       id: user.id,
@@ -60,6 +51,7 @@ export const logoutUser = async (req: Request, res: Response) => {
 export const refreshToken = async (req: Request, res: Response) => {
   // generate new access token using the refresh token
   // return new access token to the client
+  // in future, revoke the old refresh token and generate a new refresh token
   const user = req.user;
   if (!user) {
     return res.status(401).json({ message: "User not authenticated" });
@@ -70,4 +62,16 @@ export const refreshToken = async (req: Request, res: Response) => {
   );
 
   res.json({ accessToken });
+};
+
+const setCookieOptions = (
+  res: Response,
+  cookieName: string,
+  cookieValue: string,
+) => {
+  res.cookie(cookieName, cookieValue, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  });
 };

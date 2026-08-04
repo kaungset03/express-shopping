@@ -15,11 +15,9 @@ const errorHandler: ErrorRequestHandler = (
   err.statusCode = err.statusCode || 500;
   err.status = err.status || "error";
 
-  // Send structured JSON response
   res.status(err.statusCode).json({
-    status: err.status,
+    error: err.status,
     message: err.message,
-    // Include stack trace only during local development
     stack: env.NODE_ENV === "development" ? err.stack : undefined,
   });
 };
