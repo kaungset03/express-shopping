@@ -10,19 +10,19 @@ import { validateBody, validateParams } from "../../middlewares/validate.ts";
 import { idParamSchema } from "../../types/globalSchema.ts";
 import { createTagInput, updateTagInput } from "./tag.schema.ts";
 
-const tagRouter = express.Router();
+const adminTagRouter = express.Router();
 
 // GET /tags
-tagRouter.get("/", getAllTags);
+adminTagRouter.get("/", getAllTags);
 
 // GET /tags/:id
-tagRouter.get("/:id", validateParams(idParamSchema), getTagById);
+adminTagRouter.get("/:id", validateParams(idParamSchema), getTagById);
 
 // POST /tags
-tagRouter.post("/", validateBody(createTagInput), createTag);
+adminTagRouter.post("/", validateBody(createTagInput), createTag);
 
 // PUT /tags/:id
-tagRouter.put(
+adminTagRouter.put(
   "/:id",
   validateParams(idParamSchema),
   validateBody(updateTagInput),
@@ -30,6 +30,6 @@ tagRouter.put(
 );
 
 // DELETE /tags/:id
-tagRouter.delete("/:id", validateParams(idParamSchema), deleteTag);
+adminTagRouter.delete("/:id", validateParams(idParamSchema), deleteTag);
 
-export default tagRouter;
+export default adminTagRouter;

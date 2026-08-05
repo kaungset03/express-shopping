@@ -11,7 +11,7 @@ export const createCategoryInput = categoryInsertSchema
     updatedAt: true,
   })
   .extend({
-    name: z.string().min(1, "Name is required"),
+    name: z.string("Name is required").min(1, "Name is required"),
   });
 // create category form type
 export type CreateCategoryInput = z.infer<typeof createCategoryInput>;
