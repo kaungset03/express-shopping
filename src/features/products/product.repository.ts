@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "../../db/database.ts";
 import { productsTable, productTagsTable } from "../../db/schema.ts";
 import {
@@ -6,39 +6,60 @@ import {
   type CreateProductInput,
   type UpdateProductInput,
 } from "./product.schema.ts";
+import type { PaginationQuery } from "../../types/globalSchema.ts";
 
 // get all products
-export const getAllProductsQuery = async () => {
-  // based on role, filter with is_visible
-  const products = await db.query.productsTable.findMany({
-    where: {
-      isVisible: true,
-    },
-    with: {
-      category: {
-        columns: {
-          name: true,
+export const getAllProductsQuery = async ({
+  page,
+  pageSize,
+}: PaginationQuery) => {
+  const [products, productsCount] = await Promise.all([
+    db.query.productsTable.findMany({
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+      orderBy: (product, { asc }) => asc(product.createdAt),
+      with: {
+        category: {
+          columns: {
+            id: true,
+            name: true,
+          },
         },
-      },
-      productTags: {
-        columns: {
-          tagId: false,
-          productId: false,
-          created_at: false,
-          updated_at: false,
-        },
-        with: {
-          tag: {
-            columns: {
-              id: true,
-              name: true,
+        productTags: {
+          columns: {
+            tagId: false,
+            productId: false,
+            created_at: false,
+            updated_at: false,
+          },
+          with: {
+            tag: {
+              columns: {
+                id: true,
+                name: true,
+              },
             },
           },
         },
       },
-    },
-  });
-  return products;
+    }),
+
+    db.select({ count: sql<number>`count(*)` }).from(productsTable),
+  ]);
+
+  const totalItems = Number(productsCount[0].count || 0);
+  const totalPages = Math.ceil(totalItems / pageSize);
+
+  const metadata = {
+    totalItems,
+    totalPages,
+    currentPage: page,
+    limit: pageSize,
+    hasNextPage: page < totalPages,
+    hasPrevPage: page > 1,
+  };
+
+  return { products, metadata };
 };
 
 // create product

@@ -12,7 +12,7 @@ const refreshTokenHandler = async (
   const refreshToken = req.cookies.refreshToken;
 
   if (!refreshToken) {
-    return res.status(401).json({ message: "Refresh token is required" });
+    return res.status(400).json({ message: "Refresh token is required" });
   }
 
   try {

@@ -10,7 +10,7 @@ const authenticate = async (
   const authHeader = req.headers["authorization"];
   const token = authHeader && authHeader.split(" ")[1];
   if (!token) {
-    return res.status(401).json({ message: "Token is missing" });
+    return res.status(401).json({ message: "Valid access token required" });
   }
 
   try {
@@ -19,12 +19,12 @@ const authenticate = async (
     const { payload } = await jwtVerify(token, secret);
     // check if the token type is access
     if (payload.type !== "access") {
-      return res.status(403).json({ message: "Invalid token type" });
+      return res.status(401).json({ message: "Valid access token required" });
     }
     req.user = payload;
     next();
   } catch (error) {
-    return res.status(403).json({ message: "Token is invalid" });
+    return res.status(401).json({ message: "Valid access token required" });
   }
 };
 

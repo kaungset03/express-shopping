@@ -7,9 +7,18 @@ import {
 } from "./product.service.ts";
 import type { Request, Response } from "express";
 
+// accept page and pageSize query params for pagination
 export const getAllProducts = async (req: Request, res: Response) => {
-  const products = await getAllProductsService();
-  res.json({ data: products }).status(200);
+  const { page, pageSize } = req.validatedQuery as {
+    page: string;
+    pageSize: string;
+  };
+  console.log("page:", page, "pageSize:", pageSize);
+  const { products, metadata } = await getAllProductsService({
+    page: parseInt(page, 10),
+    pageSize: parseInt(pageSize, 10),
+  });
+  res.json({ data: products, metadata }).status(200);
 };
 
 export const getProductById = async (req: Request, res: Response) => {
@@ -38,7 +47,10 @@ export const updateProduct = async (req: Request, res: Response) => {
 export const updateProductVisibility = async (req: Request, res: Response) => {
   const { id } = req.params;
   const { isVisible } = req.body;
-  const product = await updateProductVisibilityService(id as string, isVisible as boolean);
+  const product = await updateProductVisibilityService(
+    id as string,
+    isVisible as boolean,
+  );
   res
     .json({ message: "Product visibility updated successfully", data: product })
     .status(200);

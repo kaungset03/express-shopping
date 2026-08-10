@@ -66,7 +66,6 @@ export const findValidRefreshToken = async (token: string) => {
       },
     },
   });
-  console.log("Found refresh token:", refreshToken);
   return refreshToken;
 };
 

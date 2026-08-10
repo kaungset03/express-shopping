@@ -9,4 +9,17 @@ const idParamSchema = z.object({
 
 type IdParam = z.infer<typeof idParamSchema>;
 
-export { idParamSchema, type IdParam };
+// schema for pagination query params
+const paginationQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+type PaginationQuery = z.infer<typeof paginationQuerySchema>;
+
+export {
+  idParamSchema,
+  type IdParam,
+  paginationQuerySchema,
+  type PaginationQuery,
+};

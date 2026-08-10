@@ -3,6 +3,14 @@ import type { Request, Response, NextFunction } from "express";
 import type { ParsedQs } from "qs";
 import type { ParamsDictionary } from "express-serve-static-core";
 
+import "express";
+
+declare module "express-serve-static-core" {
+  interface Request {
+    validatedQuery?: unknown;
+  }
+}
+
 function validateBody<T extends z.ZodTypeAny>(schema: T) {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -26,7 +34,7 @@ function validateQuery<T extends z.ZodTypeAny>(schema: T) {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
       const validatedQuery = schema.parse(req.query) as ParsedQs;
-      req.query = validatedQuery;
+      req.validatedQuery = validatedQuery; 
       next();
     } catch (err) {
       if (err instanceof z.ZodError) {

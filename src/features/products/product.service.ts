@@ -1,4 +1,5 @@
 import { AppError } from "../../types/AppError.ts";
+import type { PaginationQuery } from "../../types/globalSchema.ts";
 import { getCategoryQuery } from "../categories/category.repository.ts";
 import {
   createProductQuery,
@@ -13,9 +14,12 @@ import type {
 } from "./product.schema.ts";
 
 //
-export const getAllProductsService = async () => {
-  const products = await getAllProductsQuery();
-  return products;
+export const getAllProductsService = async ({
+  page,
+  pageSize,
+}: PaginationQuery) => {
+  const result = await getAllProductsQuery({ page, pageSize });
+  return result;
 };
 
 export const createProductService = async (productData: CreateProductInput) => {

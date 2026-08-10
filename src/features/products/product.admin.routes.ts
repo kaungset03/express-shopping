@@ -6,14 +6,29 @@ import {
   updateProduct,
   updateProductVisibility,
 } from "./product.controller.ts";
-import { validateBody, validateParams } from "../../middlewares/validate.ts";
-import { idParamSchema } from "../../types/globalSchema.ts";
-import { createProductInput, updateProductInput, updateProductVisibilityInput } from "./product.schema.ts";
+import {
+  validateBody,
+  validateParams,
+  validateQuery,
+} from "../../middlewares/validate.ts";
+import {
+  idParamSchema,
+  paginationQuerySchema,
+} from "../../types/globalSchema.ts";
+import {
+  createProductInput,
+  updateProductInput,
+  updateProductVisibilityInput,
+} from "./product.schema.ts";
 
 const adminProductRouter = express.Router();
 
 // GET /products
-adminProductRouter.get("/", getAllProducts);
+adminProductRouter.get(
+  "/",
+  validateQuery(paginationQuerySchema),
+  getAllProducts,
+);
 
 // GET /products/:id
 adminProductRouter.get("/:id", validateParams(idParamSchema), getProductById);
